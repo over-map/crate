@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Crate pipeline: tag a Spotify library, build Now and Weekly Mix playlists"
 requires-python = ">=3.11,<3.12"
 dependencies = [
-  "httpx>=0.27,<1",
+  "httpx>=0.29.0,<1",
   "numpy>=1.26,<3",
 ]
 
@@ -17,7 +17,7 @@ audio = ["essentia-tensorflow==2.1b6.dev1389"]
 crate = "crate.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=9.2.0", "ruff>=0.17.6"]
 
 [build-system]
 requires = ["hatchling"]
