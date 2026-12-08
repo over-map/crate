@@ -118,14 +118,14 @@ Everything else (the pipeline, Now from `crate query`, Crate Daily) keeps workin
 
 ## weekly-skipped
 
-"Crate Daily skipped: too few new candidates" means Last.fm and Deezer returned fewer than 30 usable new tracks, and yesterday's mix was kept. If it happens twice in a row, check [lastfm](#lastfm) and [deezer-previews](#deezer-previews).
+"Crate Daily skipped: too few new candidates" means the candidate sources (Deezer, ListenBrainz, Last.fm) returned fewer than 30 usable new tracks, and yesterday's mix was kept. If it happens twice in a row, check the run's log for failing sources and [deezer-previews](#deezer-previews).
 
 ## lastfm
 
 **"Last.fm now requires a Pro subscription for this API key"** is a warning, not a failure. Last.fm refuses calls from keys whose owner has no Pro subscription. Without it:
 
 - new artists get no Last.fm tags (tags already in `data/artist_tags.json` are kept);
-- Crate Daily's discovery picks come only from cached Last.fm charts, and as those run out their places go to taste picks;
+- Crate Daily's discovery picks come from ListenBrainz tag radio (free, no token), plus any Last.fm charts already cached;
 - taste picks still use Deezer, and ListenBrainz if `LISTENBRAINZ_TOKEN` is set.
 
 Either subscribe with the account that owns the key, or stop using Last.fm (and the alert) with `gh secret delete -R over-map/crate-data LASTFM_API_KEY`. Deleting the key also stops Crate Daily from reading cached Last.fm responses.

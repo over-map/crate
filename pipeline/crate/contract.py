@@ -10,6 +10,7 @@ from collections.abc import Callable
 from typing import Any
 
 from .lastfm import ProRequired
+from .listenbrainz import ListenBrainz
 
 # endpoint name -> list of dotted field paths ("[]" means "first element of a list")
 CONTRACTS: dict[str, list[str]] = {
@@ -29,7 +30,20 @@ CONTRACTS: dict[str, list[str]] = {
     "deezer GET /search": ["data", "data[].id", "data[].title", "data[].duration", "data[].artist.name"],
     "deezer GET /artist/related": ["data", "data[].id", "data[].name"],
     "lastfm track.getsimilar": ["similartracks.track", "similartracks.track[].name", "similartracks.track[].artist.name"],
+    "listenbrainz tag radio": ["recordings[].recording_mbid"],
+    "listenbrainz recording metadata": ["recordings[].recording.name", "recordings[].artist.artists[].name"],
 }
+
+
+def listenbrainz_probes(lb: ListenBrainz) -> dict[str, Callable[[], Any]]:
+    def metadata() -> dict:
+        mbids = [r["recording_mbid"] for r in lb.tag_recordings("house", 2)]
+        return {"recordings": list(lb.recording_metadata(mbids).values())}
+
+    return {
+        "listenbrainz tag radio": lambda: {"recordings": lb.tag_recordings("house", 2)},
+        "listenbrainz recording metadata": metadata,
+    }
 
 
 def missing_fields(body: Any, paths: list[str]) -> list[str]:

@@ -19,7 +19,7 @@ RATES = {
     "accounts.spotify.com": 1.0,
     "api.deezer.com": 8.0,
     "ws.audioscrobbler.com": 4.0,
-    "api.listenbrainz.org": 2.0,
+    "api.listenbrainz.org": 1.0,
     "api.discogs.com": 0.9,  # 60 requests/minute with a token
 }
 DEFAULT_RATE = 4.0

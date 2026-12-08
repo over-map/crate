@@ -136,17 +136,30 @@ def gather_taste(
     return _dedupe(out)
 
 
-def gather_discovery(family: str, lastfm: LastFm | None, rng: np.random.Generator) -> list[tuple[str, str]]:
-    """(artist, title) from community charts for the family's tags; no seed from the library needed."""
-    if not lastfm:
-        return []
+def _discovery_sources(
+    tag: str, lastfm: LastFm | None, lb: ListenBrainz | None, rng: np.random.Generator
+) -> list[Callable[[], list[tuple[str, str]]]]:
+    sources: list[Callable[[], list[tuple[str, str]]]] = []
+    if lastfm:  # needs Last.fm Pro now, except for charts already in the HTTP cache
+        page = int(rng.integers(1, 5))
+        sources.append(lambda: lastfm.tag_top_tracks(tag, limit=50, page=page))
+    if lb:
+        sources.append(lambda: lb.tag_tracks(tag))
+    return sources
+
+
+def gather_discovery(
+    family: str, lastfm: LastFm | None, lb: ListenBrainz | None, rng: np.random.Generator
+) -> list[tuple[str, str]]:
+    """(artist, title) for the family's community tags; no seed from the library needed."""
     tags = sorted(consensus.FAMILIES[family][1])
     out: list[tuple[str, str]] = []
     for tag in rng.choice(tags, min(TAGS_PER_DISCOVERY_FAMILY, len(tags)), replace=False):
-        try:
-            out += lastfm.tag_top_tracks(str(tag), limit=50, page=int(rng.integers(1, 5)))
-        except Exception as e:
-            log.info("tag chart %s failed: %s", tag, e)
+        for source in _discovery_sources(str(tag), lastfm, lb, rng):
+            try:
+                out += source()
+            except Exception as e:  # one source failing never stops the others
+                log.info("a discovery source failed for %s: %s", tag, e)
     return _dedupe(out)
 
 
@@ -217,7 +230,9 @@ def run(
     meta: dict[str, dict] = {}
     with tempfile.TemporaryDirectory(prefix="crate-weekly-") as tmp:
         for (kind, fam), n in sorted(slots.items()):
-            pairs = gather_taste(library, fam, lastfm, lb, deezer, rng) if kind == "taste" else gather_discovery(fam, lastfm, rng)
+            pairs = (
+                gather_taste(library, fam, lastfm, lb, deezer, rng) if kind == "taste" else gather_discovery(fam, lastfm, lb, rng)
+            )
             rng.shuffle(pairs)
             budget = ANALYSE_PER_TASTE_FAMILY if kind == "taste" else ANALYSE_PER_DISCOVERY_SLOT * n
             analysed = 0

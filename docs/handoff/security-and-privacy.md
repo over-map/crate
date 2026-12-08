@@ -14,7 +14,7 @@ How Crate protects your data today, what could go wrong, and what to do, both as
 | Spotify login (access + refresh token) | iPhone Keychain (`AfterFirstUnlock`); Android: AES-GCM key in the Android Keystore + private preferences | Spotify (HTTPS) |
 | App GitHub token | Same secure storage | GitHub (HTTPS) |
 | Cover images | Loaded from Spotify's image CDN, cached by the OS | Spotify CDN (reveals the phone's IP to Spotify, as the Spotify app does) |
-| Pipeline secrets | GitHub Actions secrets, `crate/.env` on the Mac | Spotify, Last.fm, Discogs, Deezer, ntfy (from GitHub's runners) |
+| Pipeline secrets | GitHub Actions secrets, `crate/.env` on the Mac | Spotify, Last.fm, ListenBrainz, Discogs, Deezer, ntfy (from GitHub's runners) |
 | Audio | **Never stored**: Deezer previews are analysed in memory on the runner and deleted | — |
 | Problem alerts | ntfy.sh topic | ntfy.sh (a public broker: anyone who knows the topic name can read it) |
 

@@ -9,7 +9,7 @@ The scheduled workflows run in the **private data repo `over-map/crate-data`** (
 | 01:30 daily | `nightly` | Sync Liked Songs, analyse new tracks (Deezer preview + Essentia), Last.fm and Discogs tags, family consensus, vectors; commits `data/` | ntfy alert → [runbook › nightly-failed](../runbook.md#nightly-failed) |
 | 03:30 daily | `daily` | Builds **Crate Daily** (20 taste + 10 discovery), reads yesterday's likes as feedback | ntfy → [runbook › weekly-failed](../runbook.md#weekly-failed) |
 | 06:00 daily | `health` | Checks freshness, tokens, coverage; writes `data/health.json` (shown in the apps' Library tab) | ntfy on any problem |
-| Wednesday 07:00 | `contract` | Checks Spotify/Deezer/Last.fm still return the fields Crate needs | ntfy → [runbook › api-changed](../runbook.md#api-changed) |
+| Wednesday 07:00 | `contract` | Checks Spotify/Deezer/Last.fm/ListenBrainz still return the fields Crate needs | ntfy → [runbook › api-changed](../runbook.md#api-changed) |
 | Every push | `tests` | Python, Swift and Kotlin tests (all three run the shared vectors) and an Android build | red check on the commit |
 | Tag `android-v*` | `android-release` | Signed Android APK on a GitHub Release | see [android.md](android.md#release) |
 | Monthly | Dependabot | Grouped dependency PRs | merge only when `tests` is green |

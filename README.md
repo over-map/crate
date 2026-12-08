@@ -66,4 +66,5 @@ Code: [MIT](LICENSE), © 2026 Filippo Imberti. The licence covers this repositor
 - Audio previews for analysis: [Deezer](https://www.deezer.com) API (analysed in memory, never stored).
 - Audio analysis: [Essentia](https://essentia.upf.edu) (AGPL-3.0) and the MTG models (CC BY-NC-SA 4.0), Music Technology Group, Universitat Pompeu Fabra. Non-commercial use only.
 - Community tags: [Last.fm](https://www.last.fm) and [Discogs](https://www.discogs.com).
+- Discovery candidates: [ListenBrainz](https://listenbrainz.org) (MetaBrainz Foundation).
 - Open-source libraries under their own licences (Apache-2.0, MIT, BSD); see [ownership and licences](docs/handoff/ownership-and-licensing.md).

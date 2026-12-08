@@ -4,6 +4,9 @@ All notable changes to Crate. Versions follow [semantic versioning](https://semv
 
 ## [Unreleased]
 
+### Added
+- ListenBrainz tag radio as the free source of Crate Daily's discovery picks (no account or token needed), checked by the weekly API contract test.
+
 ### Fixed
 - A refused Last.fm call no longer makes Crate Daily skip ListenBrainz and Deezer for that song.
 - Last.fm's new Pro requirement shows as a health warning instead of failing the health and API checks, and nightly tagging stops at the first refusal and reports how many artists it really fetched.

@@ -589,6 +589,9 @@ def cmd_contract(args: argparse.Namespace) -> None:
         probes["lastfm track.getsimilar"] = lambda: LastFm(h, os.environ["LASTFM_API_KEY"]).call(
             "track.getsimilar", artist="Daft Punk", track="Around the World", limit=2
         )
+    from .listenbrainz import ListenBrainz
+
+    probes |= contract.listenbrainz_probes(ListenBrainz(h, os.environ.get("LISTENBRAINZ_TOKEN")))
     problems = contract.run(probes)
     for p in problems:
         print("FAIL", p)
