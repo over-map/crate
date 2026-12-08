@@ -7,11 +7,16 @@ A track's tags are stored ready-made in ``library.json`` as ``tracks[id].tags`` 
 from __future__ import annotations
 
 import json
+import logging
 import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
+from .http import QuotaExceeded
+from .lastfm import LastFm, ProRequired
+
+log = logging.getLogger(__name__)
 SYNONYMS_FILE = Path(__file__).resolve().parents[2] / "spec" / "tag_synonyms.json"
 _SEP = re.compile(r"[-_/.,]")
 _WS = re.compile(r"\s+")
@@ -49,6 +54,21 @@ REFRESH_DAYS = 30
 def lastfm_artist_tags(raw: list[dict]) -> list[str]:
     """Keep an artist's meaningful tags: weight ≥ 10, top 15."""
     return [t["name"] for t in raw if int(t.get("count", 0)) >= LASTFM_MIN_COUNT][:LASTFM_TOP]
+
+
+def fetch_lastfm(lastfm: LastFm, artists: dict, names: list[str], now: str) -> int:
+    """Fetch top tags for ``names`` into ``artists``; returns how many succeeded. Failures keep the old entry."""
+    fetched = 0
+    for name in names:
+        try:
+            artists[name] = {"lastfm": lastfm_artist_tags(lastfm.artist_tags(name)), "fetched_at": now}
+            fetched += 1
+        except (QuotaExceeded, ProRequired) as e:  # every further call would be refused too
+            log.warning("last.fm tags stopped: %s", e)
+            break
+        except Exception as e:  # one artist failing never stops the run
+            log.info("last.fm tags for %s failed: %s", name, e)
+    return fetched
 
 
 def merge(library: dict, artist_tags: dict, beatport: dict, discogs: dict | None = None) -> int:

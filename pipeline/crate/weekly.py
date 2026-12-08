@@ -99,6 +99,26 @@ def _dedupe(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
     return out
 
 
+def _deezer_related(deezer: Deezer, artist: str) -> list[tuple[str, str]]:
+    dz_artist = deezer.search_artist(artist)
+    related = deezer.related_artists(dz_artist)[:4] if dz_artist else []
+    return [p for rel in related for p in deezer.top_titles(rel["id"], limit=2)]
+
+
+def _taste_sources(
+    artist: str, title: str, lastfm: LastFm | None, lb: ListenBrainz | None, deezer: Deezer
+) -> list[Callable[[], list[tuple[str, str]]]]:
+    """One call per source of "similar to this track", so that each can fail on its own."""
+    sources: list[Callable[[], list[tuple[str, str]]]] = []
+    if lastfm:
+        sources.append(lambda: lastfm.similar_tracks(artist, title, limit=20))
+        sources.append(lambda: [p for a in lastfm.similar_artists(artist, limit=4) for p in lastfm.top_tracks(a, limit=3)])
+    if lb:
+        sources.append(lambda: lb.radio(artist)[:10])
+    sources.append(lambda: _deezer_related(deezer, artist))
+    return sources
+
+
 def gather_taste(
     library: dict, family: str, lastfm: LastFm | None, lb: ListenBrainz | None, deezer: Deezer, rng: np.random.Generator
 ) -> list[tuple[str, str]]:
@@ -108,18 +128,11 @@ def gather_taste(
     for tid in rng.choice(members, min(SEEDS_PER_FAMILY, len(members)), replace=False):
         t = library["tracks"][tid]
         artist, title = (t.get("artists") or [""])[0], t.get("title") or ""
-        try:
-            if lastfm:
-                out += lastfm.similar_tracks(artist, title, limit=20)
-                for a in lastfm.similar_artists(artist, limit=4):
-                    out += lastfm.top_tracks(a, limit=3)
-            if lb:
-                out += lb.radio(artist)[:10]
-            dz_artist = deezer.search_artist(artist)
-            for rel in deezer.related_artists(dz_artist)[:4] if dz_artist else []:
-                out += deezer.top_titles(rel["id"], limit=2)
-        except Exception as e:  # one source failing never stops the week
-            log.info("taste sources failed for %s: %s", artist, e)
+        for source in _taste_sources(artist, title, lastfm, lb, deezer):
+            try:
+                out += source()
+            except Exception as e:  # one source failing never stops the others
+                log.info("a taste source failed for %s: %s", artist, e)
     return _dedupe(out)
 
 

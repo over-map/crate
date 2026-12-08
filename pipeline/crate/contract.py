@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from .lastfm import ProRequired
+
 # endpoint name -> list of dotted field paths ("[]" means "first element of a list")
 CONTRACTS: dict[str, list[str]] = {
     "spotify GET /me": ["id"],
@@ -61,6 +63,8 @@ def run(probes: dict[str, Callable[[], Any]]) -> list[str]:
     for name, probe in probes.items():
         try:
             body = probe()
+        except ProRequired:  # reported by `crate health`; there is no response to check
+            continue
         except Exception as e:
             problems.append(f"{name} failed: {str(e)[:120]}")
             continue

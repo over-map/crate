@@ -9,6 +9,8 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime
 
+from .lastfm import ProRequired
+
 STALE_SYNC_HOURS = 36
 MIN_COVERAGE = 0.8
 EXPIRY_WARN_DAYS = 14
@@ -50,6 +52,8 @@ def reachable(name: str, probe: Callable[[], object], anchor: str) -> Check:
     try:
         probe()
         return Check(name, True, "reachable")
+    except ProRequired as e:  # a plan limit, not an outage: Crate keeps running on its other sources
+        return Check(name, True, str(e), anchor, warn=True)
     except Exception as e:
         return Check(name, False, f"{name} call failed: {str(e)[:120]}", anchor)
 

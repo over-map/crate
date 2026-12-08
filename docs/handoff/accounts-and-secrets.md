@@ -9,7 +9,7 @@ Nothing secret is in git, and no personal data is in the public repo. Secrets li
 | GitHub `over-map` | the public code repo `over-map/crate` (Actions, Releases with the Android APK) and the private data repo `over-map/crate-data` (data, scheduled workflows, pipeline secrets) | owner account; keep 2FA on |
 | Spotify (Premium) | the library; Now and Crate Daily playlists | — |
 | Spotify developer app (developer.spotify.com/dashboard) | API access for the pipeline and both apps | Development mode: only users listed under *User Management* can log in. Redirect URIs: `http://127.0.0.1:8888/callback` (pipeline) and `crate://spotify-callback` (apps). Client ID `f3d3994b17844ef395d3be6f1cff401a` is public (PKCE) |
-| Last.fm API account | artist tags, Crate Daily candidates | free API key |
+| Last.fm API account | artist tags, Crate Daily candidates | API key; calls now need Last.fm Pro ([runbook › lastfm](../runbook.md#lastfm)) |
 | Discogs | release genres/styles | personal access token, 60 requests/min |
 | ntfy (ntfy.sh, no account) | problem alerts | the topic name is the secret; subscribe to it in the ntfy app |
 | Apple ID, free Personal Team `F2ZGNLP242` | signing the iPhone app (7 days) | set in Xcode → Settings → Accounts |

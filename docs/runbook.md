@@ -122,7 +122,15 @@ Everything else (the pipeline, Now from `crate query`, Crate Daily) keeps workin
 
 ## lastfm
 
-Last.fm unreachable: wait a day, since Crate Daily still uses Deezer. If it keeps failing with "Invalid API key", create a new key and run `gh secret set -R over-map/crate-data LASTFM_API_KEY`.
+**"Last.fm now requires a Pro subscription for this API key"** is a warning, not a failure. Last.fm refuses calls from keys whose owner has no Pro subscription. Without it:
+
+- new artists get no Last.fm tags (tags already in `data/artist_tags.json` are kept);
+- Crate Daily's discovery picks come only from cached Last.fm charts, and as those run out their places go to taste picks;
+- taste picks still use Deezer, and ListenBrainz if `LISTENBRAINZ_TOKEN` is set.
+
+Either subscribe with the account that owns the key, or stop using Last.fm (and the alert) with `gh secret delete -R over-map/crate-data LASTFM_API_KEY`. Deleting the key also stops Crate Daily from reading cached Last.fm responses.
+
+**Any other failure:** wait a day, since Crate Daily still uses Deezer. If it keeps failing with "Invalid API key", create a new key and run `gh secret set -R over-map/crate-data LASTFM_API_KEY`.
 
 ## deezer-previews
 

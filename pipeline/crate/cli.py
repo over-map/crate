@@ -309,15 +309,9 @@ def cmd_tags(args: argparse.Namespace) -> None:
         cutoff = (datetime.now(UTC) - timedelta(days=tags.REFRESH_DAYS)).isoformat()
         names = sorted({a for t in lib["tracks"].values() for a in t.get("artists") or []})
         todo = [a for a in names if a not in at["artists"] or at["artists"][a].get("fetched_at", "") < cutoff]
-        for a in todo[: args.max]:
-            try:
-                at["artists"][a] = {"lastfm": tags.lastfm_artist_tags(lf.artist_tags(a)), "fetched_at": now_iso()}
-            except QuotaExceeded:
-                break
-            except Exception as e:  # one artist failing never stops the run
-                log.info("last.fm tags for %s failed: %s", a, e)
+        fetched = tags.fetch_lastfm(lf, at["artists"], todo[: args.max], now_iso())
         save_json(DATA / "artist_tags.json", at)
-        print(f"tags: fetched {min(len(todo), args.max)} artists from Last.fm")
+        print(f"tags: fetched {fetched} of {min(len(todo), args.max)} artists from Last.fm")
     bp = load_json(DATA / "beatport.json", {"schema": 1, "tracks": {}, "artists": {}})
     dc = load_json(DATA / "discogs.json", {"schema": 1, "tracks": {}})
     changed = tags.merge(lib, at, bp, dc)
@@ -590,18 +584,10 @@ def cmd_contract(args: argparse.Namespace) -> None:
             ),
         }
     if os.environ.get("LASTFM_API_KEY"):
-        from .lastfm import API as LASTFM
+        from .lastfm import LastFm
 
-        probes["lastfm track.getsimilar"] = lambda: h.get(
-            LASTFM,
-            params={
-                "method": "track.getsimilar",
-                "artist": "Daft Punk",
-                "track": "Around the World",
-                "api_key": os.environ["LASTFM_API_KEY"],
-                "format": "json",
-                "limit": 2,
-            },
+        probes["lastfm track.getsimilar"] = lambda: LastFm(h, os.environ["LASTFM_API_KEY"]).call(
+            "track.getsimilar", artist="Daft Punk", track="Around the World", limit=2
         )
     problems = contract.run(probes)
     for p in problems:

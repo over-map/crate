@@ -4,6 +4,10 @@ All notable changes to Crate. Versions follow [semantic versioning](https://semv
 
 ## [Unreleased]
 
+### Fixed
+- A refused Last.fm call no longer makes Crate Daily skip ListenBrainz and Deezer for that song.
+- Last.fm's new Pro requirement shows as a health warning instead of failing the health and API checks, and nightly tagging stops at the first refusal and reports how many artists it really fetched.
+
 ## [1.0.2] - 2026-10-14
 
 ### Added
